@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 1. Primitive Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 2. Validation Helpers
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid == request.auth.uid &&
+             data.email is string && data.email.size() <= 256;
+    }
+
+    function isValidTrade(data) {
+      return data.keys().hasAll(['userId', 'asset', 'type', 'entryPrice']) &&
+             data.userId == request.auth.uid &&
+             data.asset is string && data.asset.size() <= 64 &&
+             data.type in ['BUY', 'SELL'] &&
+             data.entryPrice is number &&
+             (data.get('lots', 0.1) is number) &&
+             (data.get('status', 'OPEN') in ['OPEN', 'CLOSED', 'WIN', 'LOSS', 'BREAKEVEN']);
+    }
+
+    // 3. Match Blocks
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL'])
+      );
+    }
+
+    match /trades/{tradeId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidTrade(incoming());
+      allow update: if isSignedIn() && existing().userId == request.auth.uid && isValidTrade(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'exitPrice', 'pnl', 'status', 'logic', 'emotion', 
+          'aiReview', 'chartUrl', 'afterChartUrl'
+        ])
+      );
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Trade": {
+      "title": "Trade",
+      "description": "A professional institutional trade record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "asset": { "type": "string" },
+        "type": { "type": "string", "enum": ["BUY", "SELL"] },
+        "entryPrice": { "type": "number" },
+        "exitPrice": { "type": "number" },
+        "stopLoss": { "type": "number" },
+        "takeProfit": { "type": "number" },
+        "lots": { "type": "number" },
+        "quantity": { "type": "number" },
+        "riskAmount": { "type": "number" },
+        "riskReward": { "type": "string" },
+        "pnl": { "type": "number" },
+        "status": { "type": "string", "enum": ["OPEN", "CLOSED", "WIN", "LOSS", "BREAKEVEN"] },
+        "logic": { "type": "string", "description": "Trade reason (BOS, OB, etc)" },
+        "emotion": { "type": "string", "enum": ["Confident", "Fear", "FOMO", "Revenge", "Calm"] },
+        "aiReview": { "type": "string" },
+        "chartUrl": { "type": "string", "description": "Analysis chart" },
+        "afterChartUrl": { "type": "string", "description": "Post-trade result chart" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "asset", "type", "entryPrice"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Stores user profile information"
+    },
+    "trades/{tradeId}": {
+      "schema": "Trade",
+      "description": "Stores individual trade records"
+    }
+  }
+}

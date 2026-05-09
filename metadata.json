@@ -1,0 +1,6 @@
+{
+  "name": "ShriVatsa Insights",
+  "description": "Ultra-premium AI-powered trading assistant for Indian Markets, Crypto, Forex, and Commodities. Features real-time data and advanced AI chart analysis.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}

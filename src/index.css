@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-[#050508] text-slate-200 antialiased selection:bg-blue-500/30;
+  }
+}
+
+.glass {
+  @apply bg-white/[0.03] backdrop-blur-xl border border-slate-800/50;
+}
+
+.glass-dark {
+  @apply bg-[#08080c]/80 backdrop-blur-2xl border border-slate-800/40;
+}
+
+.neon-border {
+  @apply relative;
+}
+
+.neon-border::after {
+  content: '';
+  @apply absolute -inset-[1px] bg-gradient-to-r from-blue-500 to-purple-600 rounded-[inherit] -z-10 opacity-50;
+}
+
+.glow-blue {
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+}
+
+.glow-purple {
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+}
+
+@keyframes liquid {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(5%, 5%) scale(1.1); }
+  66% { transform: translate(-5%, 2%) scale(0.9); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+.liquid-bg {
+  @apply absolute inset-0 -z-20 overflow-hidden;
+}
+
+.liquid-blob {
+  @apply absolute rounded-full blur-[100px] opacity-20 transition-all duration-[10s] ease-in-out;
+  animation: liquid 15s infinite alternate;
+}
+
